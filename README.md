@@ -4,7 +4,7 @@
 
 飞牛桌面和应用中心图标使用 JupyterLab Desktop 官方资源中的 64 和 256 像素原图。[图标来源](https://github.com/jupyterlab/jupyterlab-desktop/blob/9107ff402a715a38eb82fc04e62a8802614b0b37/dist-resources/icons/icon.ico)
 
-JupyterLab 开发者为 [Jupyter Development Team](https://jupyter.org)，飞牛 FPK 由 [chenping](https://github.com/chenpingonline) 打包发布。
+JupyterLab 开发者为 [Jupyter](https://jupyter.org)，飞牛 FPK 由 [chenping](https://github.com/chenpingonline) 打包发布。
 
 ## 安装和使用
 

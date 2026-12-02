@@ -1,10 +1,10 @@
 appname=jupyterlab
-version=0.1.4
+version=0.1.5
 display_name=JupyterLab
 desc=使用 JupyterLab 在 NAS 上编写、运行和保存 Python 笔记本。
 platform=x86
 source=thirdparty
-maintainer=Jupyter Development Team
+maintainer=Jupyter
 maintainer_url=https://jupyter.org
 distributor=chenping
 distributor_url=https://github.com/chenpingonline
