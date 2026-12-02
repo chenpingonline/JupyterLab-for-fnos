@@ -1,0 +1,15 @@
+{
+  ".url": {
+    "jupyterlab.main": {
+      "title": "JupyterLab",
+      "icon": "images/icon_{0}.png",
+      "type": "url",
+      "protocol": "",
+      "gatewayPrefix": "/app/jupyterlab",
+      "gatewaySocket": "app.sock",
+      "url": "/app/jupyterlab/lab",
+      "allUsers": false,
+      "control": {"accessPerm": "readonly"}
+    }
+  }
+}

@@ -1,0 +1,19 @@
+#!/bin/bash
+set -eu
+umask 077
+runtime=/var/apps/python312/target/bin/python3
+target=${TRIM_APPDEST:?}
+data=${TRIM_PKGVAR:?}
+service="$target/.service"
+export PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONNOUSERSITE=1
+export HOME="$data/home"
+mkdir -p "$HOME" "$data/jupyter"
+"$runtime" -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))' || { echo '请先安装飞牛 Python 3.12 运行时。' >&2; exit 1; }
+digest=$(sha256sum "$target/requirements.lock" | cut -d' ' -f1)
+if [[ ! -f "$service/.ready" || $(cat "$service/.ready") != "$digest" ]]; then
+    "$runtime" -m venv --clear "$service"
+    "$service/bin/python" -m pip install --no-compile --no-index --find-links "$target/wheels" --require-hashes -r "$target/requirements.lock"
+    "$service/bin/python" -m pip check
+    printf '%s\n' "$digest" > "$service/.ready"
+fi
+"$service/bin/python" "$target/server/bootstrap.py"

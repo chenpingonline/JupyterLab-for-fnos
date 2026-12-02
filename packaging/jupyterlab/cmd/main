@@ -1,0 +1,66 @@
+#!/bin/bash
+set -eu
+umask 077
+target=${TRIM_APPDEST:?}
+data=${TRIM_PKGVAR:?}
+mkdir -p "$data"
+pidfile="$data/server.pid"
+socket="$target/app.sock"
+log="$data/server.log"
+fail() {
+    echo "$1" >&2
+    if [[ -n ${TRIM_TEMP_LOGFILE:-} ]]; then echo "$1" >> "$TRIM_TEMP_LOGFILE"; fi
+    exit 1
+}
+owned() {
+    [[ -s $pidfile ]] && read -r pid stamp < "$pidfile" &&
+        [[ $pid =~ ^[1-9][0-9]*$ && -r /proc/$pid/stat ]] &&
+        [[ $(awk '{print $22}' "/proc/$pid/stat" 2>/dev/null) == "$stamp" ]] &&
+        grep -Fxq -- "$target/server/serve.py" < <(tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null)
+}
+ready() {
+    [[ -S $socket ]] && /var/apps/python312/target/bin/python3 "$target/server/probe.py" "$socket"
+}
+case ${1:-} in
+status) if owned && ready; then exit 0; else exit 3; fi ;;
+start|stop) ;;
+*) exit 1 ;;
+esac
+exec 9>"$data/lifecycle.lock"
+flock -x 9
+if [[ $1 == stop ]]; then
+    if owned; then
+        kill -TERM "$pid"
+        for ((i=0; i<80; i++)); do owned || break; sleep .25; done
+        if owned; then fail 'JupyterLab 未能及时退出，请检查 server.log。'; fi
+    fi
+    rm -f "$pidfile"
+    exit 0
+fi
+if owned; then ready || fail '服务已启动但网关套接字未就绪。'; exit 0; fi
+if [[ -e $socket && ! -S $socket ]]; then fail '网关路径被其他文件占用。'; fi
+if [[ -S $socket ]]; then
+    result=0; /var/apps/python312/target/bin/python3 "$target/server/probe.py" "$socket" || result=$?
+    [[ $result == 3 ]] || fail '网关套接字已被占用。'
+fi
+export HOME="$data/home" JUPYTER_DATA_DIR="$data/jupyter" JUPYTER_PATH="$data/jupyter" JUPYTER_RUNTIME_DIR="$data/run"
+export JUPYTER_CONFIG_DIR="$data/config" IPYTHONDIR="$data/ipython" PYTHONNOUSERSITE=1
+paths=${TRIM_DATA_SHARE_PATHS:-}
+export NOTEBOOK_ROOT="${paths%%:*}"
+if [[ ! -d $NOTEBOOK_ROOT ]]; then fail '无法访问应用的 notebooks 共享目录。'; fi
+"$target/server/prepare" >> "$log" 2>&1 || fail "准备 Python 环境失败，详见 $log"
+# Keep fnOS lifecycle credentials out of the notebook process and its kernels.
+nohup env -i PATH="/var/apps/python312/target/bin:/usr/bin:/bin" LANG=C.UTF-8 HOME="$HOME" \
+    TRIM_APPDEST="$target" TRIM_PKGVAR="$data" NOTEBOOK_ROOT="$NOTEBOOK_ROOT" \
+    JUPYTER_DATA_DIR="$JUPYTER_DATA_DIR" JUPYTER_PATH="$JUPYTER_PATH" JUPYTER_RUNTIME_DIR="$JUPYTER_RUNTIME_DIR" \
+    JUPYTER_CONFIG_DIR="$JUPYTER_CONFIG_DIR" IPYTHONDIR="$IPYTHONDIR" PYTHONNOUSERSITE=1 \
+    "$target/.service/bin/python" "$target/server/serve.py" </dev/null >>"$log" 2>&1 9>&- &
+pid=$!
+printf '%s %s\n' "$pid" "$(awk '{print $22}' "/proc/$pid/stat")" > "$pidfile"
+for ((i=0; i<180; i++)); do
+    if ready && owned; then exit 0; fi
+    kill -0 "$pid" 2>/dev/null || break
+    sleep .25
+done
+if owned; then kill -TERM "$pid"; fi
+fail "JupyterLab 启动失败，详见 $log"
