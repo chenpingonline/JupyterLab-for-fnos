@@ -1,3 +1,27 @@
 #!/bin/bash
 set -eu
-"$(dirname "$0")/main" stop
+cmd=$(dirname "$0")
+if [[ ${wizard_delete_data:-false} != true ]]; then
+    exec "$cmd/main" stop
+fi
+
+reject_directory() {
+    local message='无法确认 JupyterLab 的应用数据目录，已中止卸载。'
+    printf '%s\n' "$message" >&2
+    if [[ -n ${TRIM_TEMP_LOGFILE:-} ]]; then printf '%s\n' "$message" >> "$TRIM_TEMP_LOGFILE"; fi
+    exit 1
+}
+
+target=$(realpath -e -- "${TRIM_APPDEST:?}") || reject_directory
+[[ -d "$target" && "$target" == /*/@appcenter/jupyterlab ]] || reject_directory
+volume=${target%/@appcenter/jupyterlab}
+if [[ -n ${TRIM_APPDEST_VOL:-} ]]; then
+    [[ "$volume" == "$(realpath -e -- "$TRIM_APPDEST_VOL")" ]] || reject_directory
+fi
+data=$(realpath -e -- "${TRIM_PKGVAR:?}") || reject_directory
+[[ -d "$data" && "$data" == "$volume/@appdata/jupyterlab" ]] || reject_directory
+
+# JupyterLab stores its environments, configuration and state in PKGVAR.
+# Notebooks are in a separate fnOS share.
+TRIM_APPDEST="$target" TRIM_PKGVAR="$data" "$cmd/main" stop
+find "$data" -xdev -mindepth 1 -delete

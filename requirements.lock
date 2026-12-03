@@ -456,6 +456,9 @@ jupyter-server-terminals==0.5.4 \
 jupyterlab==4.6.6 \
     --hash=sha256:4261910ccf1ecad6e0b3ca0debe96d4fde9735bfc9707509c125aab850e06b81 \
     --hash=sha256:5f6fbb409158167aeefb5781d6f0b228e24b493cb6e6f1320fb5bc8897acc223
+jupyterlab-language-pack-zh-cn==4.5.post3 \
+    --hash=sha256:1fe0070c44c49c2ea15e4cd129a46c8359169a8ad04677891a64f3af73a63756 \
+    --hash=sha256:47cdb0c41c6b066e795c867786c9c29fde527e2bf15aa6b3e9b2bab9929304b5
 jupyterlab-pygments==0.3.0 \
     --hash=sha256:721aca4d9029252b11cfa9d185e5b5af4d54772bb8072f9b7036f4170054d35d \
     --hash=sha256:841a89020971da1d8693f1a99997aefc5dc424bb1b251fd6322462a1b8842780

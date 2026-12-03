@@ -1,1 +1,20 @@
-[{"stepTitle":"卸载 JupyterLab","items":[{"type":"tips","helpText":"卸载保留笔记本和项目环境。在原存储空间重装后可继续使用。"}]}]
+[
+  {
+    "stepTitle": "应用数据",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_delete_data",
+        "label": "保留或删除应用数据",
+        "initValue": "false",
+        "options": [
+          { "label": "仅卸载，保留数据在原存储空间", "value": "false" },
+          { "label": "永久删除应用数据（Python 环境、设置和日志），保留共享目录中的笔记本", "value": "true" }
+        ],
+        "rules": [
+          { "required": true, "message": "请选择如何处理应用数据" }
+        ]
+      }
+    ]
+  }
+]

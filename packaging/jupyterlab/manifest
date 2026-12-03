@@ -1,13 +1,13 @@
 appname=jupyterlab
-version=0.1.5
+version=0.1.11
 display_name=JupyterLab
-desc=使用 JupyterLab 在 NAS 上编写、运行和保存 Python 笔记本。
+desc=JupyterLab 是一款交互式开发环境。你可以在同一份文档中编写并分段运行 Python 代码，查看数据和图表，记录分析过程，适合数据分析、科学计算和机器学习。
 platform=x86
 source=thirdparty
 maintainer=Jupyter
 maintainer_url=https://jupyter.org
 distributor=chenping
-distributor_url=https://github.com/chenpingonline
+distributor_url=https://github.com/chenpingonline/JupyterLab-for-fnos
 desktop_uidir=ui
 desktop_applaunchname=jupyterlab.main
 install_dep_apps=python312

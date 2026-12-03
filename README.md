@@ -1,6 +1,6 @@
 # JupyterLab for fnOS
 
-单用户 x86_64 飞牛应用。从飞牛桌面打开 **JupyterLab** 即可编写和运行 Python 笔记本。首次打开应用的飞牛管理员成为此实例的使用者。
+适用于 x86_64 和 ARM64 飞牛设备的单用户应用。从飞牛桌面打开 **JupyterLab** 即可编写和运行 Python 笔记本。首次打开应用的飞牛管理员成为此实例的使用者。
 
 飞牛桌面和应用中心图标使用 JupyterLab Desktop 官方资源中的 64 和 256 像素原图。[图标来源](https://github.com/jupyterlab/jupyterlab-desktop/blob/9107ff402a715a38eb82fc04e62a8802614b0b37/dist-resources/icons/icon.ico)
 
@@ -8,7 +8,9 @@ JupyterLab 开发者为 [Jupyter](https://jupyter.org)，飞牛 FPK 由 [chenpin
 
 ## 安装和使用
 
-从 [GitHub Releases](https://github.com/chenpingonline/JupyterLab-for-fnos/releases/latest) 下载 x86_64 的 FPK，在飞牛应用中心选择「手动安装」。当前 FPK 未签名，安装时飞牛会提示确认。应用声明依赖飞牛的 `python312`，解释器由应用中心提供。FPK 自带锁定的 JupyterLab 依赖 wheel，首次启动会在本机创建服务环境和默认内核环境。下载飞牛运行时或新增在线 Python 库需要网络。
+在飞牛应用中心选择「手动安装」，打开与设备架构匹配的 FPK。已发布的安装包可从 [GitHub Releases](https://github.com/chenpingonline/JupyterLab-for-fnos/releases/latest) 下载。应用声明依赖飞牛的 `python312`，解释器由应用中心提供。FPK 自带锁定的 JupyterLab 依赖 wheel，安装或升级时，应用账号会在本机准备服务环境、默认 Python 内核和官方简体中文语言包。下载飞牛运行时或新增在线 Python 库需要网络。
+
+界面语言可从 **Settings → Language → Chinese (Simplified, China)** 切换，确认后页面会刷新。
 
 1. 打开 **JupyterLab**，在启动器的 Notebook 区域选择 **Python 3.12**。
 2. 输入 Python 代码，按 Shift + Enter 执行单元格。需要额外的库时，在笔记本中运行 `%pip install 包名`，库会安装到当前内核的环境中。
@@ -16,13 +18,14 @@ JupyterLab 开发者为 [Jupyter](https://jupyter.org)，飞牛 FPK 由 [chenpin
 
 ## 构建
 
-构建机需要 Python 3、Docker 和 fnpack 1.3.3。运行 `./scripts/build.sh` 生成本地调试用未签名 FPK 和 SHA-256 文件。依赖锁位于 `requirements.lock`。首次构建使用 Linux x86_64 的 Python 3.12 下载 wheel，后续可复用通过锁文件哈希校验的缓存。NAS 上只运行飞牛原生应用。
+构建机需要 Python 3、Docker 和 fnpack 1.3.3。首次签名时，在本机证书和私钥所在目录运行 `fnpack cert import -key ./developer.key -crt ./developer.crt`。导入后，分别运行 `./scripts/build.sh x86_64` 和 `./scripts/build.sh arm64`，fnpack 会使用已导入的开发者证书签名，并在 `dist/` 生成对应的 FPK 和 SHA-256 文件。依赖锁位于 `requirements.lock`。首次构建使用对应 Linux 架构的 Python 3.12 下载 wheel，后续可复用通过锁文件哈希校验的缓存。NAS 上只运行飞牛原生应用。
 
 升级依赖时修改 `requirements.in`，再运行：
 
 ```sh
 uv pip compile requirements.in --python-version 3.12 --python-platform x86_64-manylinux_2_28 --only-binary :all: --generate-hashes --no-annotate --no-header -o requirements.lock
-./scripts/build.sh
+./scripts/build.sh x86_64
+./scripts/build.sh arm64
 ```
 
 ## 运行与访问

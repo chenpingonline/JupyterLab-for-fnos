@@ -8,6 +8,8 @@ service="$target/.service"
 export PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONNOUSERSITE=1
 export HOME="$data/home"
 mkdir -p "$HOME" "$data/jupyter"
+exec 8>"$data/prepare.lock"
+flock -x 8
 "$runtime" -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))' || { echo '请先安装飞牛 Python 3.12 运行时。' >&2; exit 1; }
 digest=$(sha256sum "$target/requirements.lock" | cut -d' ' -f1)
 if [[ ! -f "$service/.ready" || $(cat "$service/.ready") != "$digest" ]]; then
